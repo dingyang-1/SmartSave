@@ -81,10 +81,12 @@ class SmartSaveApp:
             return
         for item in self.recommendations.get_children():
             self.recommendations.delete(item)
-        for item in result.recommendations:
-            folder = next((f for f in self.db.folders() if f.id == item.folder_id), None)
+        for recommendation in result.recommendations:
+            folder = next((entry for entry in self.db.folders() if entry.id == recommendation.folder_id), None)
             if folder:
-                self.recommendations.insert("", "end", values=(str(folder.path), item.reason, f"{item.score:.2f}"))
+                self.recommendations.insert(
+                    "", "end", values=(str(folder.path), recommendation.reason, f"{recommendation.score:.2f}")
+                )
         self.status.set(f"{result.reason_code} · {result.latency_ms:.1f} ms")
 
     def _grant(self) -> None:
